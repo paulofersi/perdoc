@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/actionToggleTheme"
+        android:icon="@drawable/ic_moon"
+        android:title="@string/action_tema_escuro"
+        android:orderInCategory="10"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actionLogout"
+        android:icon="@drawable/ic_logout"
+        android:title="@string/action_logout"
+        android:orderInCategory="20"
+        app:showAsAction="always" />
+</menu>

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "882401499756",
+    "project_id": "perdoc-paulofersi",
+    "storage_bucket": "perdoc-paulofersi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:882401499756:android:093e1316f7bfcd8b975649",
+        "android_client_info": {
+          "package_name": "com.paulofersi.perdoc"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "882401499756-69na1upbb7cpfm06e3vg4e3ogndo6tg7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.paulofersi.perdoc",
+            "certificate_hash": "d9da536972278fa54e924f0d966057b7e84f9b5e"
+          }
+        },
+        {
+          "client_id": "882401499756-dkfti4ppi5f6b8dhv2u026qp8kr3m562.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMtlBgT5_8wZ1DPxNsWjzFF1TKpz50QrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "882401499756-dkfti4ppi5f6b8dhv2u026qp8kr3m562.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

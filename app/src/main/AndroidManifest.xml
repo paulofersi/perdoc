@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/logo_small"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/logo_small"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Perdoc">
+
+        <activity
+            android:name=".SplashActivity"
+            android:theme="@style/Theme.Perdoc"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".TelaInicialActivity"
+            android:theme="@style/Theme.Perdoc"
+            android:exported="false" />
+        <activity
+            android:name=".LoginAdminActivity"
+            android:theme="@style/Theme.Perdoc" />
+        <activity
+            android:name=".LoginPacienteActivity"
+            android:theme="@style/Theme.Perdoc" />
+        <activity
+            android:name=".RegistroPacienteActivity"
+            android:theme="@style/Theme.Perdoc" />
+        <activity
+            android:name=".HomeAdminActivity"
+            android:theme="@style/Theme.Perdoc" />
+        <activity
+            android:name=".HomePacienteActivity"
+            android:theme="@style/Theme.Perdoc" />
+        <activity
+            android:name=".ListaHorariosActivity"
+            android:theme="@style/Theme.Perdoc" />
+        <activity
+            android:name=".CadastroMedicoActivity"
+            android:theme="@style/Theme.Perdoc" />
+        <activity
+            android:name=".CadastroConsultaActivity"
+            android:theme="@style/Theme.Perdoc" />
+    </application>
+
+</manifest>

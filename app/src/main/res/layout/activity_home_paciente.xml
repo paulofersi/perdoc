@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarHomePaciente"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:menu="@menu/menu_logout"
+        app:title="@string/label_ola_paciente_default" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutHomePaciente"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginBottom="12dp">
+
+        <LinearLayout
+            android:id="@+id/layoutTabHomePaciente"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardUseCompatPadding="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_proxima_consulta"
+                        android:textAppearance="@style/TextAppearance.Perdoc.Body"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSemProximaConsulta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/msg_sem_proxima_consulta"
+                        android:textAppearance="@style/TextAppearance.Perdoc.Body"
+                        android:textColor="@color/gray_neutral"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvProximaConsultaMedico"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textAppearance="@style/TextAppearance.Perdoc.Body"
+                        android:textSize="18sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvProximaConsultaDataHora"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Perdoc.Body"
+                        android:textColor="@color/gray_neutral"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvProximaConsultaStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Perdoc.Body"
+                        android:textColor="@color/gray_neutral"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/layoutTabHistoricoPaciente"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvHistoricoConsultasPaciente"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/tvHistoricoVazioPaciente"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/msg_sem_historico_consultas"
+                android:textAlignment="center"
+                android:textAppearance="@style/TextAppearance.Perdoc.Body"
+                android:textColor="@color/gray_neutral"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/layoutTabConsultasPaciente"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvMedicosPaciente"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <LinearLayout
+                android:id="@+id/layoutEmptyMedicosPaciente"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/lottieEmptyMedicosPaciente"
+                    android:layout_width="220dp"
+                    android:layout_height="220dp"
+                    app:lottie_autoPlay="true"
+                    app:lottie_fileName="empty_list.json"
+                    app:lottie_loop="true" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="@string/msg_sem_medicos_disponiveis"
+                    android:textAlignment="center"
+                    android:textAppearance="@style/TextAppearance.Perdoc.Body"
+                    android:textColor="@color/gray_neutral" />
+            </LinearLayout>
+        </FrameLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+</LinearLayout>

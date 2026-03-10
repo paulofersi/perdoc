@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="blue_light">#46cfd1</color>
+    <color name="green_soft">#A5D6A7</color>
+    <color name="white">#FFFFFF</color>
+    <color name="gray_neutral">#B0BEC5</color>
+    <color name="gray_border_light">#E3E8EB</color>
+    <color name="text_primary">#1F2933</color>
+    <color name="text_on_primary">#FFFFFF</color>
+</resources>
