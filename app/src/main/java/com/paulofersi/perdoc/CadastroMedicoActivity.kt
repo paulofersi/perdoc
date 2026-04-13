@@ -67,6 +67,9 @@ class CadastroMedicoActivity : AppCompatActivity() {
             carregarEscalaDoMedico(medicoId)
         }
 
+        val screenMedico = if (isEdicao) "Edicao medico" else "Cadastro medico"
+        AnalyticsHelper.logScreenView(this, screenMedico, "CadastroMedicoActivity")
+
         findViewById<Button>(R.id.btnSalvarCadastroMedico).setOnClickListener {
             salvarMedico()
         }
@@ -170,10 +173,14 @@ class CadastroMedicoActivity : AppCompatActivity() {
             .get()
             .addOnSuccessListener { document ->
                 val escala = document.toObject(EscalaMedico::class.java) ?: return@addOnSuccessListener
+                val diasNorm = EscalaMedico.diasSemanaDoCampoFirestore(
+                    document.get("diasSemana"),
+                    escala.diasSemana
+                )
                 etHoraInicioEscala.setText(escala.horaInicio)
                 etHoraFimEscala.setText(escala.horaFim)
                 etDuracaoAtendimento.setText(escala.duracaoMinutos.toString())
-                aplicarDiasSelecionados(escala.diasSemana)
+                aplicarDiasSelecionados(diasNorm)
             }
     }
 

@@ -14,12 +14,65 @@
         app:title="@string/title_registro_paciente" />
 
     <LinearLayout
+        android:id="@+id/layoutConteudoRegistroPaciente"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="12dp">
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp">
+
+        <LinearLayout
+            android:id="@+id/layoutAvatarEdicaoPaciente"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginBottom="32dp">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivAvatarEdicaoPaciente"
+                    android:layout_width="240dp"
+                    android:layout_height="240dp"
+                    android:contentDescription="@string/content_desc_avatar_paciente"
+                    android:padding="3dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_person_outline"
+                    app:backgroundTint="@color/avatar_placeholder_bg"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Perdoc.CircleImage"
+                    app:strokeColor="@color/gray_border_light"
+                    app:strokeWidth="1dp" />
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/fabAlterarFotoPaciente"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginEnd="20dp"
+                    android:layout_marginBottom="20dp"
+                    android:contentDescription="@string/btn_alterar_foto_paciente"
+                    app:backgroundTint="?attr/colorPrimary"
+                    app:elevation="8dp"
+                    app:fabCustomSize="40dp"
+                    app:useCompatPadding="false"
+                    app:maxImageSize="22dp"
+                    app:srcCompat="@drawable/ic_camera_alt"
+                    app:tint="@color/text_on_primary" />
+            </FrameLayout>
+        </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"

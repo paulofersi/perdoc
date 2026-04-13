@@ -8,12 +8,14 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.MobileAds
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.tabs.TabLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
-import java.util.Calendar
 
 class HomePacienteActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
@@ -37,6 +39,7 @@ class HomePacienteActivity : AppCompatActivity() {
     private lateinit var tvProximaConsultaMedico: TextView
     private lateinit var tvProximaConsultaDataHora: TextView
     private lateinit var tvProximaConsultaStatus: TextView
+    private lateinit var adViewHomePaciente: AdView
     private var consultasPaciente: List<Consulta> = emptyList()
     private val medicosPorId: MutableMap<String, String> = mutableMapOf()
 
@@ -52,6 +55,8 @@ class HomePacienteActivity : AppCompatActivity() {
             finish()
             return
         }
+
+        AnalyticsHelper.logScreenView(this, "Home paciente", "HomePacienteActivity")
 
         medicoDbHelper = MedicoDbHelper(this)
         consultaDbHelper = ConsultaDbHelper(this)
@@ -70,6 +75,10 @@ class HomePacienteActivity : AppCompatActivity() {
         tvProximaConsultaMedico = findViewById(R.id.tvProximaConsultaMedico)
         tvProximaConsultaDataHora = findViewById(R.id.tvProximaConsultaDataHora)
         tvProximaConsultaStatus = findViewById(R.id.tvProximaConsultaStatus)
+
+        MobileAds.initialize(this) {}
+        adViewHomePaciente = findViewById(R.id.adViewHomePaciente)
+        adViewHomePaciente.loadAd(AdRequest.Builder().build())
 
         medicoAdapter = MedicoAdapter(mutableListOf()) { medico ->
             val intent = Intent(this, ListaHorariosActivity::class.java).apply {
@@ -116,6 +125,7 @@ class HomePacienteActivity : AppCompatActivity() {
     }
 
     private fun fazerLogout() {
+        ConsultaReminderScheduler.cancelAllTracked(this)
         auth.signOut()
         val intent = Intent(this, TelaInicialActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -143,6 +153,12 @@ class HomePacienteActivity : AppCompatActivity() {
         layoutTabHomePaciente.visibility = if (index == 0) View.VISIBLE else View.GONE
         layoutTabHistoricoPaciente.visibility = if (index == 1) View.VISIBLE else View.GONE
         layoutTabConsultasPaciente.visibility = if (index == 2) View.VISIBLE else View.GONE
+        val abaId = when (index) {
+            0 -> "home"
+            1 -> "historico"
+            else -> "consultas_medicos"
+        }
+        AnalyticsHelper.logSelectContent(this, "aba_home_paciente", abaId)
     }
 
     private fun configurarTituloPaciente() {
@@ -184,6 +200,9 @@ class HomePacienteActivity : AppCompatActivity() {
         consultasPaciente = consultaDbHelper.listarConsultas()
             .filter { it.pacienteId == pacienteId }
         atualizarResumoConsultas()
+        ConsultaReminderScheduler.syncForPaciente(this, consultasPaciente) { id ->
+            medicosPorId[id] ?: id
+        }
     }
 
     private fun observarMedicosNoFirestore() {
@@ -271,6 +290,10 @@ class HomePacienteActivity : AppCompatActivity() {
                 consultasPaciente = consultas
                 consultaDbHelper.replaceAll(consultas)
                 atualizarResumoConsultas()
+                ConsultaReminderScheduler.syncForPaciente(
+                    this@HomePacienteActivity,
+                    consultasPaciente
+                ) { id -> medicosPorId[id] ?: id }
             }
     }
 
@@ -321,30 +344,19 @@ class HomePacienteActivity : AppCompatActivity() {
         )
     }
 
-    private fun consultaTimestamp(consulta: Consulta): Long? {
-        val dataPartes = consulta.data.split("/")
-        val horaPartes = consulta.hora.split(":")
-        if (dataPartes.size != 3 || horaPartes.size != 2) return null
+    private fun consultaTimestamp(consulta: Consulta): Long? = consulta.toStartEpochMillis()
 
-        val dia = dataPartes[0].toIntOrNull() ?: return null
-        val mes = dataPartes[1].toIntOrNull() ?: return null
-        val ano = dataPartes[2].toIntOrNull() ?: return null
-        val hora = horaPartes[0].toIntOrNull() ?: return null
-        val minuto = horaPartes[1].toIntOrNull() ?: return null
+    override fun onPause() {
+        if (::adViewHomePaciente.isInitialized) {
+            adViewHomePaciente.pause()
+        }
+        super.onPause()
+    }
 
-        return try {
-            Calendar.getInstance().apply {
-                isLenient = false
-                set(Calendar.YEAR, ano)
-                set(Calendar.MONTH, mes - 1)
-                set(Calendar.DAY_OF_MONTH, dia)
-                set(Calendar.HOUR_OF_DAY, hora)
-                set(Calendar.MINUTE, minuto)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }.timeInMillis
-        } catch (_: IllegalArgumentException) {
-            null
+    override fun onResume() {
+        super.onResume()
+        if (::adViewHomePaciente.isInitialized) {
+            adViewHomePaciente.resume()
         }
     }
 
@@ -356,6 +368,9 @@ class HomePacienteActivity : AppCompatActivity() {
         }
         if (::consultaDbHelper.isInitialized) {
             consultaDbHelper.close()
+        }
+        if (::adViewHomePaciente.isInitialized) {
+            adViewHomePaciente.destroy()
         }
         super.onDestroy()
     }

@@ -93,6 +93,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/btn_novo_medico" />
+
+                <!-- <Button
+                    android:id="@+id/btnTesteCrashlyticsAdmin"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/btn_teste_crashlytics_admin" /> -->
             </LinearLayout>
 
             <FrameLayout

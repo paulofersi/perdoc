@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+firebase-app-distribution-service-account.json
+**/firebase-app-distribution-service-account.json

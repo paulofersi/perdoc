@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import java.util.Calendar
@@ -19,6 +20,7 @@ class ListaHorariosActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private lateinit var firestore: FirebaseFirestore
     private lateinit var consultaDbHelper: ConsultaDbHelper
+    private lateinit var medicoDbHelper: MedicoDbHelper
     private lateinit var calendarEscala: CalendarView
     private lateinit var spHorariosDisponiveis: Spinner
     private lateinit var tvDataSelecionada: TextView
@@ -29,19 +31,23 @@ class ListaHorariosActivity : AppCompatActivity() {
     private var dataSelecionada: String = ""
     private var horariosDisponiveis: List<String> = emptyList()
     private var atualizandoCalendarioProgramaticamente = false
+    private var nomeMedicoParaLembrete: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemePreference.applySavedTheme(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_lista_horarios)
         EdgeToEdgeHelper.apply(this)
+        AnalyticsHelper.logScreenView(this, "Lista horarios", "ListaHorariosActivity")
 
         auth = FirebaseAuth.getInstance()
         firestore = FirebaseFirestore.getInstance()
         consultaDbHelper = ConsultaDbHelper(this)
+        medicoDbHelper = MedicoDbHelper(this)
 
         medicoId = intent.getStringExtra(EXTRA_MEDICO_ID).orEmpty()
         val nomeMedico = intent.getStringExtra(EXTRA_MEDICO_NOME).orEmpty()
+        nomeMedicoParaLembrete = nomeMedico
         val especialidade = intent.getStringExtra(EXTRA_MEDICO_ESPECIALIDADE).orEmpty()
 
         if (medicoId.isBlank()) {
@@ -90,7 +96,7 @@ class ListaHorariosActivity : AppCompatActivity() {
             }
 
             val escala = escalaAtual
-            if (escala != null && !escala.diasSemana.contains(calendar.get(Calendar.DAY_OF_WEEK))) {
+            if (escala != null && !escala.contemDiaAtendimento(calendar.get(Calendar.DAY_OF_WEEK))) {
                 Toast.makeText(this, getString(R.string.msg_dia_sem_atendimento), Toast.LENGTH_SHORT).show()
                 val proximaDataValida = encontrarProximaDataAtendimento(calendar, escala.diasSemana)
                     ?: return@setOnDateChangeListener
@@ -110,12 +116,17 @@ class ListaHorariosActivity : AppCompatActivity() {
             .document(medicoId)
             .get()
             .addOnSuccessListener { document ->
-                escalaAtual = document.toObject(EscalaMedico::class.java)
-                if (escalaAtual == null) {
+                val base = document.toObject(EscalaMedico::class.java)
+                if (base == null) {
                     tvInfoHorarios.text = getString(R.string.msg_medico_sem_escala)
                     atualizarSpinnerHorarios(emptyList())
                     return@addOnSuccessListener
                 }
+                val diasNorm = EscalaMedico.diasSemanaDoCampoFirestore(
+                    document.get("diasSemana"),
+                    base.diasSemana
+                )
+                escalaAtual = base.copy(diasSemana = diasNorm)
 
                 alinharDataAtualComEscala()
                 carregarHorariosDisponiveis()
@@ -134,7 +145,7 @@ class ListaHorariosActivity : AppCompatActivity() {
         )
         val dataBase = if (dataAtualCalendario.before(hoje)) hoje else dataAtualCalendario
 
-        if (escala.diasSemana.contains(dataBase.get(Calendar.DAY_OF_WEEK))) {
+        if (escala.contemDiaAtendimento(dataBase.get(Calendar.DAY_OF_WEEK))) {
             selecionarDataNoCalendario(dataBase)
             return
         }
@@ -148,7 +159,7 @@ class ListaHorariosActivity : AppCompatActivity() {
         val dataCalendar = parseDataSelecionada(dataSelecionada) ?: return
         val diaSemanaSelecionado = dataCalendar.get(Calendar.DAY_OF_WEEK)
 
-        if (!escala.diasSemana.contains(diaSemanaSelecionado)) {
+        if (!escala.contemDiaAtendimento(diaSemanaSelecionado)) {
             tvInfoHorarios.text = getString(R.string.msg_dia_sem_atendimento)
             atualizarSpinnerHorarios(emptyList())
             return
@@ -161,14 +172,20 @@ class ListaHorariosActivity : AppCompatActivity() {
             return
         }
 
+        val dataChave = normalizarDataDdMmYyyy(dataSelecionada)
         firestore.collection("consultas")
             .whereEqualTo("medicoId", medicoId)
-            .whereEqualTo("data", dataSelecionada)
-            .whereEqualTo("status", getString(R.string.consulta_status_confirmada))
             .get()
             .addOnSuccessListener { snapshot ->
-                val horariosOcupados = snapshot.documents.mapNotNull { it.getString("hora") }.toSet()
-                val horariosLivres = horariosBase.filterNot { horariosOcupados.contains(it) }
+                val horariosOcupados = snapshot.documents.mapNotNull { doc ->
+                    if (!isStatusConsultaConfirmadaNoFirestore(lerStatusConsulta(doc))) return@mapNotNull null
+                    val d = doc.getString("data") ?: return@mapNotNull null
+                    if (normalizarDataDdMmYyyy(d) != dataChave) return@mapNotNull null
+                    doc.getString("hora")?.let { normalizarHoraHhMm(it) }
+                }.toSet()
+                val horariosLivres = horariosBase
+                    .filterNot { h -> horariosOcupados.contains(normalizarHoraHhMm(h)) }
+                    .let { filtrarHorariosNaoPassados(it) }
                 tvInfoHorarios.text = if (horariosLivres.isEmpty()) {
                     getString(R.string.msg_sem_horarios_disponiveis)
                 } else {
@@ -177,7 +194,13 @@ class ListaHorariosActivity : AppCompatActivity() {
                 atualizarSpinnerHorarios(horariosLivres)
             }
             .addOnFailureListener {
-                atualizarSpinnerHorarios(horariosBase)
+                val fallback = filtrarHorariosNaoPassados(horariosBase)
+                tvInfoHorarios.text = if (fallback.isEmpty()) {
+                    getString(R.string.msg_sem_horarios_disponiveis)
+                } else {
+                    ""
+                }
+                atualizarSpinnerHorarios(fallback)
             }
     }
 
@@ -201,20 +224,28 @@ class ListaHorariosActivity : AppCompatActivity() {
                 return
             }
 
-        val slotId = "${medicoId}_${dataSelecionada.replace("/", "-")}_${horarioSelecionado.replace(":", "-")}"
+        if (!horarioEstaNoFuturo(horarioSelecionado)) {
+            Toast.makeText(this, getString(R.string.msg_horario_ja_passou), Toast.LENGTH_SHORT).show()
+            carregarHorariosDisponiveis()
+            return
+        }
+
+        val dataNorm = normalizarDataDdMmYyyy(dataSelecionada)
+        val horaNorm = normalizarHoraHhMm(horarioSelecionado)
+        val slotId = "${medicoId}_${dataNorm.replace("/", "-")}_${horaNorm.replace(":", "-")}"
         val consulta = Consulta(
             id = slotId,
             medicoId = medicoId,
             pacienteId = pacienteId,
-            data = dataSelecionada,
-            hora = horarioSelecionado,
+            data = dataNorm,
+            hora = horaNorm,
             status = getString(R.string.consulta_status_confirmada)
         )
 
         val consultaRef = firestore.collection("consultas").document(slotId)
         firestore.runTransaction { transaction ->
             val snapshot = transaction.get(consultaRef)
-            if (snapshot.exists()) {
+            if (snapshot.exists() && isStatusConsultaConfirmadaNoFirestore(snapshot.getString("status"))) {
                 throw FirebaseFirestoreException(
                     "Horario ja ocupado",
                     FirebaseFirestoreException.Code.ALREADY_EXISTS
@@ -224,11 +255,30 @@ class ListaHorariosActivity : AppCompatActivity() {
             null
         }.addOnSuccessListener {
                 consultaDbHelper.salvarOuAtualizar(consulta)
+                val todasPaciente = consultaDbHelper.listarConsultas()
+                    .filter { it.pacienteId == pacienteId }
+                val nomesMedicos = medicoDbHelper.listarMedicos().associate { it.id to it.nome }.toMutableMap()
+                if (nomeMedicoParaLembrete.isNotBlank()) {
+                    nomesMedicos[medicoId] = nomeMedicoParaLembrete
+                }
+                ConsultaReminderScheduler.syncForPaciente(this, todasPaciente) { id ->
+                    nomesMedicos[id] ?: id
+                }
                 Toast.makeText(this, getString(R.string.msg_consulta_confirmada_sucesso), Toast.LENGTH_SHORT).show()
                 carregarHorariosDisponiveis()
             }
-            .addOnFailureListener {
-                Toast.makeText(this, getString(R.string.msg_horario_ja_ocupado), Toast.LENGTH_SHORT).show()
+            .addOnFailureListener { e ->
+                val msg = when (e) {
+                    is FirebaseFirestoreException -> when (e.code) {
+                        FirebaseFirestoreException.Code.ALREADY_EXISTS ->
+                            getString(R.string.msg_horario_ja_ocupado)
+                        else ->
+                            e.message?.takeIf { it.isNotBlank() }
+                                ?: getString(R.string.msg_erro_salvar_consulta)
+                    }
+                    else -> getString(R.string.msg_erro_salvar_consulta)
+                }
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
                 carregarHorariosDisponiveis()
             }
     }
@@ -252,6 +302,74 @@ class ListaHorariosActivity : AppCompatActivity() {
         val mes = partes[1].toIntOrNull() ?: return null
         val ano = partes[2].toIntOrNull() ?: return null
         return Calendar.getInstance().apply { set(ano, mes - 1, dia) }
+    }
+
+    private fun inicioDoSlotEmMillis(horaSlot: String): Long? {
+        val dataCal = parseDataSelecionada(dataSelecionada) ?: return null
+        val partes = horaSlot.split(":")
+        if (partes.size != 2) return null
+        val h = partes[0].toIntOrNull() ?: return null
+        val m = partes[1].toIntOrNull() ?: return null
+        return Calendar.getInstance().apply {
+            set(Calendar.YEAR, dataCal.get(Calendar.YEAR))
+            set(Calendar.MONTH, dataCal.get(Calendar.MONTH))
+            set(Calendar.DAY_OF_MONTH, dataCal.get(Calendar.DAY_OF_MONTH))
+            set(Calendar.HOUR_OF_DAY, h)
+            set(Calendar.MINUTE, m)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+
+    private fun horarioEstaNoFuturo(horaSlot: String): Boolean {
+        val inicio = inicioDoSlotEmMillis(horaSlot) ?: return false
+        return inicio > System.currentTimeMillis()
+    }
+
+    private fun normalizarDataDdMmYyyy(data: String): String {
+        val partes = data.trim().split("/")
+        if (partes.size != 3) return data.trim()
+        val dia = partes[0].toIntOrNull() ?: return data.trim()
+        val mes = partes[1].toIntOrNull() ?: return data.trim()
+        val ano = partes[2].toIntOrNull() ?: return data.trim()
+        return String.format(Locale.US, "%02d/%02d/%04d", dia, mes, ano)
+    }
+
+    private fun normalizarHoraHhMm(hora: String): String {
+        val partes = hora.trim().split(":")
+        if (partes.size != 2) return hora.trim()
+        val h = partes[0].toIntOrNull() ?: return hora.trim()
+        val min = partes[1].toIntOrNull() ?: return hora.trim()
+        return String.format(Locale.US, "%02d:%02d", h, min)
+    }
+
+    private fun lerStatusConsulta(doc: DocumentSnapshot): String? {
+        val s = doc.getString("status")
+        if (!s.isNullOrBlank()) return s
+        val any = doc.get("status") ?: return null
+        return any.toString().trim().takeIf { it.isNotBlank() }
+    }
+
+    private fun isStatusConsultaConfirmadaNoFirestore(status: String?): Boolean {
+        if (status.isNullOrBlank()) return false
+        return when (status.trim().lowercase(Locale.ROOT)) {
+            "confirmada", "confirmed" -> true
+            else -> false
+        }
+    }
+
+    private fun filtrarHorariosNaoPassados(horarios: List<String>): List<String> {
+        val dataCal = parseDataSelecionada(dataSelecionada) ?: return horarios
+        val agora = Calendar.getInstance()
+        val mesmoDia =
+            dataCal.get(Calendar.YEAR) == agora.get(Calendar.YEAR) &&
+                dataCal.get(Calendar.DAY_OF_YEAR) == agora.get(Calendar.DAY_OF_YEAR)
+        if (!mesmoDia) return horarios
+        val limite = System.currentTimeMillis()
+        return horarios.filter { h ->
+            val inicio = inicioDoSlotEmMillis(h) ?: return@filter false
+            inicio > limite
+        }
     }
 
     private fun gerarHorarios(horaInicio: String, horaFim: String, duracaoMinutos: Int): List<String> {
@@ -310,7 +428,7 @@ class ListaHorariosActivity : AppCompatActivity() {
 
         val busca = inicioDoDia(dataBase)
         repeat(370) {
-            if (diasAtendimento.contains(busca.get(Calendar.DAY_OF_WEEK))) {
+            if (diasAtendimento.any { it == busca.get(Calendar.DAY_OF_WEEK) }) {
                 return busca
             }
             busca.add(Calendar.DAY_OF_YEAR, 1)
@@ -329,6 +447,9 @@ class ListaHorariosActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         consultaDbHelper.close()
+        if (::medicoDbHelper.isInitialized) {
+            medicoDbHelper.close()
+        }
         super.onDestroy()
     }
 

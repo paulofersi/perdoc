@@ -23,4 +23,9 @@
         <item name="android:fontFamily">roboto</item>
         <item name="fontFamily">roboto</item>
     </style>
+
+    <style name="ShapeAppearanceOverlay.Perdoc.CircleImage" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

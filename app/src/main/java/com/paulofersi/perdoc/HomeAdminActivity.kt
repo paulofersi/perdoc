@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.tabs.TabLayout
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import java.util.Calendar
@@ -62,6 +63,8 @@ class HomeAdminActivity : AppCompatActivity() {
             finish()
             return
         }
+
+        AnalyticsHelper.logScreenView(this, "Home admin", "HomeAdminActivity")
 
         medicoDbHelper = MedicoDbHelper(this)
         consultaDbHelper = ConsultaDbHelper(this)
@@ -142,6 +145,13 @@ class HomeAdminActivity : AppCompatActivity() {
             startActivity(Intent(this, CadastroMedicoActivity::class.java))
         }
 
+        // findViewById<Button>(R.id.btnTesteCrashlyticsAdmin).setOnClickListener {
+        //     val crashlytics = FirebaseCrashlytics.getInstance()
+        //     crashlytics.log("teste_crash_fatal_admin_home")
+        //     crashlytics.setCustomKey("origem_teste", "HomeAdminActivity.btnTesteCrashlyticsAdmin")
+        //     throw RuntimeException("Teste Crashlytics — falha intencional (admin)")
+        // }
+
     }
 
     private fun configurarTabs() {
@@ -164,6 +174,12 @@ class HomeAdminActivity : AppCompatActivity() {
         layoutTabMedicosAdmin.visibility = if (index == 0) View.VISIBLE else View.GONE
         layoutTabConsultasAdmin.visibility = if (index == 1) View.VISIBLE else View.GONE
         layoutTabPacientesAdmin.visibility = if (index == 2) View.VISIBLE else View.GONE
+        val abaId = when (index) {
+            0 -> "medicos"
+            1 -> "consultas"
+            else -> "pacientes"
+        }
+        AnalyticsHelper.logSelectContent(this, "aba_home_admin", abaId)
     }
 
     private fun fazerLogout() {

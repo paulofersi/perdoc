@@ -78,6 +78,7 @@ class LoginPacienteActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login_paciente)
         EdgeToEdgeHelper.apply(this)
+        AnalyticsHelper.logScreenView(this, "Login paciente", "LoginPacienteActivity")
 
         auth = FirebaseAuth.getInstance()
         firestore = FirebaseFirestore.getInstance()
@@ -85,6 +86,10 @@ class LoginPacienteActivity : AppCompatActivity() {
         configurarLinkCadastro(findViewById(R.id.tvCadastroLoginPaciente))
         val etEmailPaciente = findViewById<EditText>(R.id.etEmailPaciente)
         val etSenhaPaciente = findViewById<EditText>(R.id.etSenhaPaciente)
+
+        findViewById<TextView>(R.id.tvEsqueciSenhaPaciente).setOnClickListener {
+            auth.enviarEmailRedefinicaoSenha(etEmailPaciente.text.toString(), this)
+        }
 
         findViewById<Button>(R.id.btnEntrarPaciente).setOnClickListener {
             val email = etEmailPaciente.text.toString().trim()

@@ -5,6 +5,7 @@
     <color name="white">#121B1E</color>
     <color name="gray_neutral">#8FA4AE</color>
     <color name="gray_border_light">#2A3940</color>
+    <color name="avatar_placeholder_bg">#263238</color>
     <color name="text_primary">#E8F1F4</color>
     <color name="text_on_primary">#FFFFFF</color>
 </resources>

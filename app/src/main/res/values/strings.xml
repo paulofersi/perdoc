@@ -1,5 +1,16 @@
 <resources>
     <string name="app_name">Doutor Pessoal</string>
+    <string name="notification_channel_push_name">Perdoc — avisos</string>
+    <string name="notification_channel_push_description">Lembretes e mensagens do aplicativo</string>
+    <string name="notification_default_title">Perdoc</string>
+    <string name="notification_default_body">Nova mensagem</string>
+    <string name="notification_consulta_lembrete_title">Lembrete de consulta</string>
+    <string name="notification_consulta_lembrete_6h">Sua consulta com %1$s é em 6 horas (%2$s às %3$s).</string>
+    <string name="notification_consulta_lembrete_1h">Sua consulta com %1$s é em 1 hora (%2$s às %3$s).</string>
+    <string name="notification_consulta_lembrete_30m">Sua consulta com %1$s é em 30 minutos (%2$s às %3$s).</string>
+    <string name="notification_channel_push_id" translatable="false">perdoc_push_v1</string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-6963058010766604~1298875072</string>
+    <string name="admob_banner_home_paciente" translatable="false">ca-app-pub-6963058010766604/7502764306</string>
     <string name="google_web_client_id">882401499756-dkfti4ppi5f6b8dhv2u026qp8kr3m562.apps.googleusercontent.com</string>
 
     <string name="title_tela_inicial">Tela Inicial</string>
@@ -7,6 +18,9 @@
     <string name="title_login_paciente">Login de Paciente</string>
     <string name="title_registro_paciente">Registro de Paciente</string>
     <string name="title_edicao_paciente">Edição de Paciente</string>
+    <string name="btn_alterar_foto_paciente">Alterar foto</string>
+    <string name="content_desc_avatar_paciente">Foto do paciente</string>
+    <string name="msg_erro_processar_imagem">Não foi possível processar a imagem.</string>
     <string name="title_home_admin">Home Admin</string>
     <string name="title_cadastro_medico">Cadastro de Médico</string>
     <string name="title_edicao_medico">Edição de Médico</string>
@@ -54,6 +68,11 @@
     <string name="dia_sabado">Sábado</string>
 
     <string name="label_ou">ou</string>
+    <string name="link_esqueci_senha">Esqueci minha senha</string>
+    <string name="msg_email_necessario_recuperacao">Digite seu e-mail no campo acima para recuperar a senha.</string>
+    <string name="msg_email_invalido_recuperacao">Digite um e-mail válido.</string>
+    <string name="msg_recuperacao_senha_enviada">Se existir uma conta com este e-mail, você receberá um link para redefinir a senha.</string>
+    <string name="msg_falha_recuperacao_senha">Não foi possível enviar o e-mail de recuperação. Tente novamente.</string>
     <string name="text_cadastro_prompt">Ainda não tem registro? Cadastre-se aqui</string>
     <string name="text_cadastre_se_aqui">Cadastre-se aqui</string>
 
@@ -63,6 +82,7 @@
     <string name="btn_entrar_como_paciente">Entrar como Paciente</string>
     <string name="btn_ir_registro_paciente">Cadastro de Paciente</string>
     <string name="btn_novo_medico">Novo Médico</string>
+    <string name="btn_teste_crashlytics_admin">[Temp] Crash Crashlytics</string>
     <string name="btn_confirmar_consulta">Confirmar Consulta</string>
     <string name="btn_confirmar_consulta_home">Confirmar Consulta</string>
     <string name="btn_salvar">Salvar</string>
@@ -112,6 +132,7 @@
     <string name="msg_sem_pacientes_admin">Não há pacientes cadastrados.</string>
     <string name="msg_selecione_horario_valido">Selecione um horário válido.</string>
     <string name="msg_horario_ja_ocupado">Esse horário já foi ocupado. Escolha outro.</string>
+    <string name="msg_horario_ja_passou">Esse horário já passou. Escolha um horário futuro.</string>
     <string name="msg_erro_gerar_id_consulta">Erro ao gerar id da consulta.</string>
     <string name="msg_consulta_confirmada_sucesso">Consulta confirmada com sucesso.</string>
     <string name="msg_consulta_cancelada_sucesso">Consulta cancelada com sucesso.</string>

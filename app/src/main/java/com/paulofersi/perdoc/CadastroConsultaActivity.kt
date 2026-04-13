@@ -40,6 +40,8 @@ class CadastroConsultaActivity : AppCompatActivity() {
             return
         }
 
+        AnalyticsHelper.logScreenView(this, "Cadastro consulta", "CadastroConsultaActivity")
+
         consultaDbHelper = ConsultaDbHelper(this)
         medicoDbHelper = MedicoDbHelper(this)
         spMedicoConsulta = findViewById(R.id.spMedicoConsulta)
@@ -98,6 +100,13 @@ class CadastroConsultaActivity : AppCompatActivity() {
         consultasCollection.document(consultaId).set(consulta)
             .addOnSuccessListener {
                 consultaDbHelper.salvarOuAtualizar(consulta)
+                val todasPaciente = consultaDbHelper.listarConsultas()
+                    .filter { it.pacienteId == pacienteId }
+                val nomesMedicos = medicoDbHelper.listarMedicos().associate { it.id to it.nome }.toMutableMap()
+                nomesMedicos[medicoIdFinal] = medicoSelecionado.nome
+                ConsultaReminderScheduler.syncForPaciente(this, todasPaciente) { id ->
+                    nomesMedicos[id] ?: id
+                }
                 Toast.makeText(this, getString(R.string.msg_consulta_confirmada_sucesso), Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, HomePacienteActivity::class.java))
                 finish()

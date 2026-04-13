@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -86,12 +87,32 @@ class LoginAdminActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login_admin)
         EdgeToEdgeHelper.apply(this)
+        AnalyticsHelper.logScreenView(this, "Login admin", "LoginAdminActivity")
 
         auth = FirebaseAuth.getInstance()
         firestore = FirebaseFirestore.getInstance()
         LogoAssetLoader.loadInto(findViewById<ImageView>(R.id.ivLogoLoginAdmin))
         val etEmailAdmin = findViewById<EditText>(R.id.etEmailAdmin)
         val etSenhaAdmin = findViewById<EditText>(R.id.etSenhaAdmin)
+
+        findViewById<TextView>(R.id.tvEsqueciSenhaAdmin).setOnClickListener {
+            val email = etEmailAdmin.text.toString().trim()
+            if (email.isNotBlank() && !email.endsWith("@gmail.com", ignoreCase = true)) {
+                Toast.makeText(this, getString(R.string.msg_email_gmail_invalido), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (email.isBlank()) {
+                auth.enviarEmailRedefinicaoSenha(email, this)
+                return@setOnClickListener
+            }
+            adminExistePorEmail(email) { adminExiste ->
+                if (!adminExiste) {
+                    Toast.makeText(this, getString(R.string.msg_admin_nao_autorizado), Toast.LENGTH_LONG).show()
+                    return@adminExistePorEmail
+                }
+                auth.enviarEmailRedefinicaoSenha(email, this)
+            }
+        }
 
         findViewById<Button>(R.id.btnEntrarAdmin).setOnClickListener {
             val email = etEmailAdmin.text.toString().trim()

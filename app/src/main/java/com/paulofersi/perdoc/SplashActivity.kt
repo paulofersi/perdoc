@@ -12,6 +12,8 @@ class SplashActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash)
         EdgeToEdgeHelper.apply(this)
 
+        AnalyticsHelper.logScreenView(this, "Splash", "SplashActivity")
+
         val ivLogo = findViewById<ImageView>(R.id.ivLogoSplash)
         LogoAssetLoader.loadInto(ivLogo)
 

@@ -47,6 +47,21 @@
             android:inputType="textPassword" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <TextView
+        android:id="@+id/tvEsqueciSenhaPaciente"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="8dp"
+        android:background="?attr/selectableItemBackground"
+        android:focusable="true"
+        android:clickable="true"
+        android:paddingVertical="4dp"
+        android:paddingHorizontal="4dp"
+        android:text="@string/link_esqueci_senha"
+        android:textAppearance="@style/TextAppearance.Perdoc.Body"
+        android:textColor="?attr/colorPrimary" />
+
     <Button
         android:id="@+id/btnEntrarPaciente"
         android:layout_width="match_parent"
